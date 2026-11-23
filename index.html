@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co blob: data:; media-src 'self' blob: data:; img-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self';">
+  <title>ClipCut Local — Jump-Cut + Subtítulos Karaoke + 9:16 Sin Marca de Agua</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+            <rect x="2" y="2" width="28" height="28" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <path d="M9 20 L13 11 L16 17 L19 9 L23 21" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="16" y1="6" x2="16" y2="26" stroke="#fde047" stroke-width="1.8" stroke-dasharray="2 2"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>ClipCut Local</h1>
+          <span class="badge-local" data-i18n="badgeLocal">100% Local • Sin Marca de Agua</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnDemoHeader" class="btn btn-secondary btn-sm" type="button" data-i18n="tryDemo">Probar Demo</button>
+        <button id="btnLoadHeader" class="btn btn-primary btn-sm" type="button" data-i18n="openVideo">Abrir Video</button>
+        <button id="btnLang" class="btn btn-ghost btn-sm" type="button" aria-label="Switch language">EN</button>
+        <a class="btn btn-kofi btn-sm" href="https://ko-fi.com/juanwar89" target="_blank" rel="noopener noreferrer" data-i18n="supportProject">Apoyar</a>
+      </div>
+    </header>
+
+    <input id="videoFileInput" class="sr-only" type="file" accept="video/*,audio/*,.mp4,.mov,.webm,.mkv,.m4v,.wav,.mp3">
+    <input id="srtFileInput" class="sr-only" type="file" accept=".srt,.vtt,text/plain">
+
+    <main class="workspace">
+      <section class="stage-column">
+        <div id="dropzoneCard" class="dropzone-card">
+          <div class="dropzone-inner">
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="44" height="44" fill="none">
+                <rect x="6" y="10" width="36" height="28" rx="6" stroke="#38bdf8" stroke-width="2.5"/>
+                <polygon points="21,18 31,24 21,30" fill="#fde047"/>
+              </svg>
+            </div>
+            <h2 data-i18n="heroTitle">Edita Reels, Shorts y TikToks sin suscripciones ni nube</h2>
+            <p class="hero-sub" data-i18n="heroSubtitle">Arrastra un MP4/MOV/WebM aquí. Corta silencios automáticamente, encuadra en 9:16 y quema subtítulos karaoke directo en tu navegador.</p>
+            <div class="dropzone-buttons">
+              <button id="btnPickVideo" class="btn btn-primary" type="button" data-i18n="chooseVideoBtn">Elegir Video o Audio</button>
+              <button id="btnGenerateDemo" class="btn btn-accent" type="button" data-i18n="generateDemoBtn">Generar Clip Demo (5s)</button>
+            </div>
+            <p id="demoStatusText" class="muted-note" data-i18n="privacyNote">Tus archivos nunca salen de tu equipo. Todo corre en Web Audio + Canvas + WebGPU/WASM.</p>
+          </div>
+        </div>
+
+        <div id="playerSection" class="player-section hidden">
+          <div class="canvas-stage">
+            <div class="canvas-aspect-frame">
+              <canvas id="previewCanvas" width="540" height="960"></canvas>
+            </div>
+          </div>
+
+          <div class="transport-bar">
+            <button id="btnPlayPause" class="btn btn-primary btn-sm" type="button" data-i18n="playBtn">Reproducir</button>
+            <label class="toggle-inline">
+              <input id="chkSkipSilences" type="checkbox" checked>
+              <span data-i18n="previewJumpCuts">Saltar silencios en vista previa</span>
+            </label>
+            <span id="timeReadout" class="mono-readout">00:00.0 / 00:00.0</span>
+          </div>
+
+          <div class="waveform-card">
+            <div class="waveform-header">
+              <span data-i18n="waveformTitle">Onda de audio (rojo = silencios eliminados)</span>
+              <span id="fileNameLabel" class="muted-label"></span>
+            </div>
+            <canvas id="waveformCanvas" height="120"></canvas>
+            <div class="metrics-strip">
+              <div class="metric-box">
+                <span class="metric-label" data-i18n="metricOrig">Original</span>
+                <strong id="metricOrigVal">00:00.0</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label" data-i18n="metricCut">Final</span>
+                <strong id="metricCutVal">00:00.0</strong>
+              </div>
+              <div class="metric-box metric-highlight">
+                <span class="metric-label" data-i18n="metricSaved">Ahorrado</span>
+                <strong id="metricSavedVal">0.0s (0%)</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label" data-i18n="metricSegs">Cortes</span>
+                <strong id="metricSegsVal">0</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="controls-column">
+        <nav class="tabs-bar" role="tablist">
+          <button id="tabBtnCuts" class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="cuts" data-i18n="tabCuts">1. Silencios y 9:16</button>
+          <button id="tabBtnCaptions" class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="captions" data-i18n="tabCaptions">2. Subtítulos</button>
+          <button id="tabBtnExport" class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="export" data-i18n="tabExport">3. Exportar + CLI</button>
+        </nav>
+
+        <div id="panelCuts" class="tab-panel active">
+          <div class="panel-group">
+            <h3 data-i18n="silenceSectionTitle">Detector Automático de Silencios</h3>
+
+            <div class="control-row">
+              <div class="control-label">
+                <label for="rngThreshold" data-i18n="thresholdLabel">Umbral de silencio (dB)</label>
+                <span id="valThreshold" class="value-pill">-36 dB</span>
+              </div>
+              <input id="rngThreshold" type="range" min="-60" max="-12" step="1" value="-36">
+            </div>
+
+            <div class="control-row">
+              <div class="control-label">
+                <label for="rngMinSilence" data-i18n="minSilenceLabel">Silencio mínimo a cortar</label>
+                <span id="valMinSilence" class="value-pill">0.35 s</span>
+              </div>
+              <input id="rngMinSilence" type="range" min="0.15" max="1.50" step="0.05" value="0.35">
+            </div>
+
+            <div class="control-row">
+              <div class="control-label">
+                <label for="rngPadding" data-i18n="paddingLabel">Margen antes/después</label>
+                <span id="valPadding" class="value-pill">0.08 s</span>
+              </div>
+              <input id="rngPadding" type="range" min="0.00" max="0.30" step="0.02" value="0.08">
+            </div>
+          </div>
+
+          <div class="panel-group">
+            <h3 data-i18n="framingSectionTitle">Encuadre Vertical / Social</h3>
+            <div class="chip-grid" id="aspectModeGroup">
+              <button class="chip-btn active" type="button" data-aspect="9:16" data-i18n="aspectCrop">9:16 Recorte</button>
+              <button class="chip-btn" type="button" data-aspect="9:16-blur" data-i18n="aspectBlur">9:16 Fondo Blur</button>
+              <button class="chip-btn" type="button" data-aspect="1:1" data-i18n="aspectSquare">1:1 Cuadrado</button>
+              <button class="chip-btn" type="button" data-aspect="original" data-i18n="aspectOriginal">Original</button>
+            </div>
+
+            <div class="control-row crop-offset-row">
+              <div class="control-label">
+                <label for="rngCropX" data-i18n="cropFocusLabel">Posición horizontal del recorte</label>
+                <span id="valCropX" class="value-pill">50%</span>
+              </div>
+              <input id="rngCropX" type="range" min="0" max="100" step="1" value="50">
+            </div>
+          </div>
+
+          <div class="panel-group">
+            <h3 data-i18n="segmentsListTitle">Segmentos conservados</h3>
+            <div id="segmentsList" class="segments-list"></div>
+          </div>
+        </div>
+
+        <div id="panelCaptions" class="tab-panel">
+          <div class="panel-group">
+            <h3 data-i18n="captionPresetTitle">Estilo Karaoke</h3>
+            <div class="chip-grid" id="captionPresetGroup">
+              <button class="chip-btn active" type="button" data-preset="hormozi">Hormozi</button>
+              <button class="chip-btn" type="button" data-preset="neon">Neon</button>
+              <button class="chip-btn" type="button" data-preset="clean">Clean</button>
+              <button class="chip-btn" type="button" data-preset="minimal">Minimal</button>
+              <button class="chip-btn" type="button" data-preset="off" data-i18n="presetOff">Desactivado</button>
+            </div>
+
+            <div class="control-row">
+              <div class="control-label">
+                <label for="rngWordsPerLine" data-i18n="wordsPerLineLabel">Palabras por bloque</label>
+                <span id="valWordsPerLine" class="value-pill">3</span>
+              </div>
+              <input id="rngWordsPerLine" type="range" min="1" max="5" step="1" value="3">
+            </div>
+
+            <div class="control-row">
+              <div class="control-label">
+                <label for="rngCaptionY" data-i18n="captionPosLabel">Posición vertical</label>
+                <span id="valCaptionY" class="value-pill">76%</span>
+              </div>
+              <input id="rngCaptionY" type="range" min="15" max="90" step="1" value="76">
+            </div>
+
+            <div class="control-row">
+              <div class="control-label">
+                <label for="rngCaptionScale" data-i18n="captionSizeLabel">Tamaño de texto</label>
+                <span id="valCaptionScale" class="value-pill">1.0x</span>
+              </div>
+              <input id="rngCaptionScale" type="range" min="0.70" max="1.50" step="0.05" value="1.00">
+            </div>
+
+            <label class="toggle-inline">
+              <input id="chkUppercase" type="checkbox" checked>
+              <span data-i18n="uppercaseLabel">Forzar MAYÚSCULAS</span>
+            </label>
+          </div>
+
+          <div class="panel-group">
+            <h3 data-i18n="captionSourceTitle">Generar o Importar Subtítulos</h3>
+            <div class="whisper-box">
+              <div class="whisper-row">
+                <select id="selWhisperLang" aria-label="Caption language">
+                  <option value="auto" data-i18n="langAuto">Idioma: Auto</option>
+                  <option value="es">Español</option>
+                  <option value="en">English</option>
+                  <option value="pt">Português</option>
+                  <option value="fr">Français</option>
+                </select>
+                <button id="btnWhisper" class="btn btn-accent btn-sm" type="button" data-i18n="autoCaptionBtn">IA Local (Whisper)</button>
+              </div>
+              <p id="whisperStatus" class="muted-note" data-i18n="whisperHint">100% en tu navegador (WebGPU/WASM). Primera vez descarga modelo ~45MB.</p>
+            </div>
+
+            <div class="action-pair">
+              <button id="btnImportSrt" class="btn btn-secondary btn-sm" type="button" data-i18n="importSrtBtn">Importar .SRT / .VTT</button>
+              <button id="btnExportSrt" class="btn btn-secondary btn-sm" type="button" data-i18n="exportSrtBtn">Descargar .SRT</button>
+            </div>
+
+            <label class="script-label" for="txtScriptSync" data-i18n="scriptSyncLabel">O pega tu guion (sincronización 100% offline sin descargas):</label>
+            <textarea id="txtScriptSync" rows="3" placeholder="Pega aquí lo que dijiste en el clip..."></textarea>
+            <button id="btnSyncScript" class="btn btn-primary btn-sm" type="button" data-i18n="syncScriptBtn">Sincronizar texto a segmentos</button>
+            <p id="captionStatsText" class="muted-note"></p>
+          </div>
+        </div>
+
+        <div id="panelExport" class="tab-panel">
+          <div class="panel-group">
+            <h3 data-i18n="exportWebTitle">Exportar desde el Navegador</h3>
+            <div class="control-row">
+              <label for="selResolution" data-i18n="resolutionLabel">Resolución de salida</label>
+              <select id="selResolution">
+                <option value="1080">1080p Full HD (1080x1920)</option>
+                <option value="720">720p HD (720x1280)</option>
+              </select>
+            </div>
+
+            <p id="codecBadge" class="muted-note"></p>
+
+            <div class="export-actions">
+              <button id="btnExportVideo" class="btn btn-primary" type="button" data-i18n="exportVideoBtn">Exportar Video (Gratis, Sin Marca)</button>
+              <button id="btnCancelExport" class="btn btn-danger btn-sm hidden" type="button" data-i18n="cancelBtn">Cancelar</button>
+            </div>
+
+            <div id="exportProgressWrap" class="progress-wrap hidden">
+              <div class="progress-track">
+                <div id="exportProgressFill" class="progress-fill"></div>
+              </div>
+              <span id="exportProgressLabel" class="muted-label">0%</span>
+            </div>
+
+            <div id="downloadReadyBox" class="download-box hidden">
+              <a id="downloadVideoLink" class="btn btn-accent" download="clipcut_out.mp4" data-i18n="downloadReadyBtn">Descargar Video Listo</a>
+              <span id="downloadMetaText" class="muted-note"></span>
+            </div>
+          </div>
+
+          <div class="panel-group">
+            <h3 data-i18n="cliCardTitle">Modo Pro Offline: CLI C++20 + FFmpeg</h3>
+            <p class="muted-note" data-i18n="cliCardDesc">¿Videos 4K o de 1 hora? Copia este comando exacto con tus ajustes actuales para correrlo en tu PC con ClipCut CLI nativo:</p>
+            <pre id="cliCommandPreview" class="cli-code"></pre>
+            <button id="btnCopyCli" class="btn btn-secondary btn-sm" type="button" data-i18n="copyCliBtn">Copiar comando C++ CLI</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <video id="hiddenVideo" class="hidden-media" playsinline crossorigin="anonymous"></video>
+  </div>
+
+  <script src="assets/audio_engine.js"></script>
+  <script src="assets/captions.js"></script>
+  <script src="assets/whisper_local.js"></script>
+  <script src="assets/exporter.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

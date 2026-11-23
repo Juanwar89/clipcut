@@ -75,7 +75,9 @@
       exportProgress: 'Exportando {pct}% (en tiempo real para máxima compatibilidad)...',
       exportDone: 'Listo: {size} MB ({w}x{h} • {ext}). Sin marca de agua.',
       exportCancelled: 'Exportación cancelada.',
-      segPrefix: 'Clip #'
+      segPrefix: 'Clip #',
+      footerSummary: 'Editor de video 100% local sin marca de agua: corte automático de silencios (jump-cut), encuadre 9:16 y subtítulos karaoke en tu navegador + CLI nativo C++20.',
+      footerRepo: 'Código abierto en GitHub'
     },
     en: {
       badgeLocal: '100% Local • Zero Watermark',
@@ -145,7 +147,9 @@
       exportProgress: 'Exporting {pct}% (real-time browser capture)...',
       exportDone: 'Done: {size} MB ({w}x{h} • {ext}). Zero watermark.',
       exportCancelled: 'Export cancelled.',
-      segPrefix: 'Clip #'
+      segPrefix: 'Clip #',
+      footerSummary: '100% local zero-watermark video editor: automatic jump-cut silence removal, 9:16 reframing, and karaoke captions in-browser + native C++20 CLI.',
+      footerRepo: 'Open Source on GitHub'
     }
   };
 

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://juanwar89.github.io/clipcut/sitemap.xml

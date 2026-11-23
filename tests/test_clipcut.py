@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -171,13 +172,23 @@ class TestClipCutIntegrityAndPipeline(unittest.TestCase):
         self.assertNotIn("'unsafe-inline'", csp)
         self.assertNotIn("localhost", html.lower())
 
-        script_tags = re.findall(r"<script\b([^>]*)>", html, re.IGNORECASE)
-        self.assertGreaterEqual(len(script_tags), 5)
-        for attrs in script_tags:
+        script_tags = re.findall(r"<script\b([^>]*)>(.*?)</script>", html, re.IGNORECASE | re.DOTALL)
+        src_count = 0
+        ld_json_count = 0
+        for attrs, body in script_tags:
             src_match = re.search(r'src=["\']([^"\']+)["\']', attrs)
-            self.assertIsNotNone(src_match, f"Inline script tag without src: <script {attrs}>")
-            script_path = (ROOT / src_match.group(1)).resolve()
-            self.assertTrue(script_path.is_file(), f"Missing referenced script: {script_path}")
+            if src_match is not None:
+                src_count += 1
+                script_path = (ROOT / src_match.group(1)).resolve()
+                self.assertTrue(script_path.is_file(), f"Missing referenced script: {script_path}")
+            else:
+                self.assertRegex(attrs, r'type=["\']application/ld\+json["\']', f"Forbidden inline script: <script {attrs}>")
+                ld_data = json.loads(body.strip())
+                self.assertEqual(ld_data.get("@type"), "SoftwareApplication")
+                ld_json_count += 1
+
+        self.assertGreaterEqual(src_count, 5)
+        self.assertEqual(ld_json_count, 1)
 
         inline_handlers = re.findall(r"\bon[a-z]+\s*=", html, re.IGNORECASE)
         self.assertEqual(inline_handlers, [], f"Forbidden inline event handlers: {inline_handlers}")
@@ -374,6 +385,26 @@ class TestClipCutIntegrityAndPipeline(unittest.TestCase):
             duration = float(meta["format"]["duration"])
             self.assertGreater(duration, 1.5)
             self.assertLess(duration, 2.7)
+
+    def test_seo_assets_and_google_verification(self) -> None:
+        html = INDEX_HTML.read_text(encoding="utf-8")
+        self.assertIn(
+            '<meta name="google-site-verification" content="79R-HK0JteV3Uq7Zjup6ZbTaFUmhCIuaeZkP0Yfn9No">',
+            html,
+        )
+        self.assertRegex(html, r'<meta\s+name="description"\s+content="[^"]{40,}"')
+        self.assertIn('<link rel="canonical" href="https://juanwar89.github.io/clipcut/">', html)
+        self.assertIn('<meta property="og:image" content="https://juanwar89.github.io/clipcut/assets/og-card.png">', html)
+        self.assertTrue((ASSETS_DIR / "favicon.svg").is_file())
+        self.assertTrue((ASSETS_DIR / "og-card.png").is_file())
+
+        robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
+        self.assertIn("Sitemap: https://juanwar89.github.io/clipcut/sitemap.xml", robots)
+
+        sitemap_xml = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+        tree = ET.fromstring(sitemap_xml)
+        locs = [elem.text for elem in tree.iter() if elem.tag.endswith("loc")]
+        self.assertIn("https://juanwar89.github.io/clipcut/", locs)
 
 
 if __name__ == "__main__":

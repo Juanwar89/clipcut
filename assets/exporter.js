@@ -379,8 +379,9 @@
             end: 4.95,
             words: [
               { word: 'Cien', origStart: 4.05, origEnd: 4.30 },
-              { word: 'porciento', origStart: 4.30, origEnd: 4.65 },
-              { word: 'local', origStart: 4.65, origEnd: 4.95 }
+              { word: 'por', origStart: 4.30, origEnd: 4.46 },
+              { word: 'ciento', origStart: 4.46, origEnd: 4.68 },
+              { word: 'local', origStart: 4.68, origEnd: 4.95 }
             ]
           }
         ]

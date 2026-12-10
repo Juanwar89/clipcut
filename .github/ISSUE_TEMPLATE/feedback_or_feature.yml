@@ -1,0 +1,12 @@
+name: Report Bug or Request Feature
+description: Report a browser codec issue, subtitle sync bug, or C++ CLI improvement
+title: "[ClipCut] "
+labels: ["triage"]
+body:
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened or what feature would help?
+      description: Share browser/OS or sample SRT snippet (no private media needed).
+    validations:
+      required: true

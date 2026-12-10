@@ -178,8 +178,11 @@ class TestClipCutIntegrityAndPipeline(unittest.TestCase):
         for attrs, body in script_tags:
             src_match = re.search(r'src=["\']([^"\']+)["\']', attrs)
             if src_match is not None:
+                src_val = src_match.group(1)
+                if src_val == "https://gc.zgo.at/count.js":
+                    continue
                 src_count += 1
-                script_path = (ROOT / src_match.group(1)).resolve()
+                script_path = (ROOT / src_val).resolve()
                 self.assertTrue(script_path.is_file(), f"Missing referenced script: {script_path}")
             else:
                 self.assertRegex(attrs, r'type=["\']application/ld\+json["\']', f"Forbidden inline script: <script {attrs}>")

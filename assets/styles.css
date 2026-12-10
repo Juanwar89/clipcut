@@ -1,18 +1,18 @@
 :root {
-  --bg-root: #070b14;
-  --bg-panel: #0f1626;
-  --bg-elevated: #162038;
-  --border-subtle: rgba(148, 163, 184, 0.16);
-  --border-accent: rgba(56, 189, 248, 0.45);
-  --text-primary: #f8fafc;
-  --text-muted: #94a3b8;
-  --accent: #38bdf8;
-  --accent-strong: #0284c7;
-  --gold: #fde047;
+  --bg-root: #141414;
+  --bg-panel: #1b1b1d;
+  --bg-elevated: #242427;
+  --border-subtle: #2e2e32;
+  --border-accent: #d97706;
+  --text-primary: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --accent: #f59e0b;
+  --accent-strong: #d97706;
+  --gold: #fbbf24;
   --danger: #ef4444;
   --success: #10b981;
-  --radius-md: 12px;
-  --radius-sm: 8px;
+  --radius-md: 6px;
+  --radius-sm: 4px;
 }
 
 * {
@@ -24,9 +24,9 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background: radial-gradient(circle at top right, #111d38 0%, var(--bg-root) 55%);
+  background: var(--bg-root);
   color: var(--text-primary);
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   line-height: 1.45;
 }
 
@@ -59,10 +59,9 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 20px;
-  background: rgba(10, 15, 29, 0.9);
+  padding: 10px 20px;
+  background: var(--bg-panel);
   border-bottom: 1px solid var(--border-subtle);
-  backdrop-filter: blur(10px);
 }
 
 .brand {
@@ -129,11 +128,11 @@ body {
 
 .btn-primary {
   background: var(--accent);
-  color: #031322;
+  color: #141414;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #7dd3fc;
+  background: var(--gold);
 }
 
 .btn-accent {
@@ -199,15 +198,15 @@ body {
   min-height: 460px;
   padding: 28px;
   border-radius: var(--radius-md);
-  border: 2px dashed var(--border-accent);
-  background: linear-gradient(145deg, rgba(15, 22, 38, 0.92), rgba(11, 18, 32, 0.96));
+  border: 1px dashed var(--border-subtle);
+  background: var(--bg-panel);
   text-align: center;
   transition: border-color 0.16s ease, background 0.16s ease;
 }
 
 .dropzone-card.drag-over {
-  border-color: var(--gold);
-  background: rgba(22, 32, 56, 0.96);
+  border-color: var(--accent);
+  background: var(--bg-elevated);
 }
 
 .dropzone-inner {
@@ -255,7 +254,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #04070d;
+  background: #0c0c0d;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 14px;
@@ -341,7 +340,7 @@ body {
 }
 
 .metric-box {
-  background: rgba(7, 11, 20, 0.72);
+  background: var(--bg-root);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   padding: 8px 10px;
@@ -384,7 +383,7 @@ body {
   padding: 9px 8px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
-  background: rgba(7, 11, 20, 0.65);
+  background: var(--bg-root);
   color: var(--text-muted);
   font-size: 0.78rem;
   font-weight: 700;
@@ -412,7 +411,7 @@ body {
   flex-direction: column;
   gap: 10px;
   padding: 12px;
-  background: rgba(7, 11, 20, 0.6);
+  background: var(--bg-root);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
 }
@@ -482,7 +481,7 @@ textarea {
 }
 
 .chip-btn.active {
-  background: rgba(56, 189, 248, 0.16);
+  background: rgba(245, 158, 11, 0.14);
   color: var(--text-primary);
   border-color: var(--accent);
 }
@@ -500,9 +499,9 @@ textarea {
   align-items: center;
   justify-content: space-between;
   padding: 6px 9px;
-  border-radius: 6px;
+  border-radius: 4px;
   border: 1px solid var(--border-subtle);
-  background: rgba(15, 22, 38, 0.85);
+  background: var(--bg-panel);
   color: var(--text-primary);
   font-size: 0.76rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -569,7 +568,7 @@ textarea {
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
   background: var(--bg-root);
-  color: #bae6fd;
+  color: #e4e4e7;
   font-size: 0.73rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   white-space: pre-wrap;
@@ -594,7 +593,7 @@ textarea {
   gap: 10px;
   padding: 12px 20px;
   border-top: 1px solid var(--border-subtle);
-  background: rgba(10, 15, 29, 0.72);
+  background: var(--bg-panel);
   font-size: 0.78rem;
   color: var(--text-muted);
 }

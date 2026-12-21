@@ -218,22 +218,32 @@ class TestClipCutIntegrityAndPipeline(unittest.TestCase):
             delim_errors = scan_js_delimiters(content)
             self.assertEqual(delim_errors, [], f"Delimiter errors in {js_path.name}: {delim_errors}")
 
-    def test_bilingual_i18n_keys_match_html(self) -> None:
+    def test_i18n_keys_match_html(self) -> None:
         html = INDEX_HTML.read_text(encoding="utf-8")
         app_js = (ASSETS_DIR / "app.js").read_text(encoding="utf-8")
+        dictionary = app_js.split("const I18N = {", 1)[1].split("\n  };", 1)[0]
+        blocks = re.findall(r"^    (\w+): \{\n(.*?)^    \},?$", dictionary, re.MULTILINE | re.DOTALL)
+        self.assertCountEqual([lang for lang, _ in blocks], ["es", "en", "pt"])
 
-        es_block = re.search(r"\bes:\s*\{(.*?)\n\s*\},\s*\n\s*en:", app_js, re.DOTALL)
-        en_block = re.search(r"\ben:\s*\{(.*?)\n\s*\}\s*\n\s*\};", app_js, re.DOTALL)
-        self.assertIsNotNone(es_block)
-        self.assertIsNotNone(en_block)
+        catalogs = {}
+        for lang, block in blocks:
+            entries = re.findall(r"^\s*(\w+):\s*'(.+)',?$", block, re.MULTILINE)
+            self.assertEqual(len(entries), len(block.strip().splitlines()), f"Unreadable {lang} entry")
+            catalogs[lang] = dict(entries)
+            self.assertEqual(len(entries), len(catalogs[lang]), f"Duplicate {lang} key")
 
-        es_keys = set(re.findall(r"^\s*([A-Za-z0-9_]+)\s*:", es_block.group(1), re.MULTILINE))
-        en_keys = set(re.findall(r"^\s*([A-Za-z0-9_]+)\s*:", en_block.group(1), re.MULTILINE))
-        self.assertEqual(es_keys, en_keys, "ES and EN translation dictionaries have mismatched keys")
-
-        html_i18n_keys = set(re.findall(r'data-i18n=["\']([A-Za-z0-9_]+)["\']', html))
-        missing_in_es = html_i18n_keys - es_keys
-        self.assertEqual(missing_in_es, set(), f"HTML data-i18n keys missing in I18N: {missing_in_es}")
+        html_keys = set(re.findall(r'data-i18n=["\'](\w+)["\']', html))
+        self.assertTrue(html_keys)
+        for lang, messages in catalogs.items():
+            self.assertEqual(set(messages), set(catalogs["es"]), lang)
+            self.assertEqual(html_keys - set(messages), set(), lang)
+            for key, value in messages.items():
+                self.assertTrue(value.strip(), f"Empty {lang}.{key}")
+                self.assertCountEqual(
+                    re.findall(r"\{\w+\}", value),
+                    re.findall(r"\{\w+\}", catalogs["es"][key]),
+                    f"Placeholder mismatch in {lang}.{key}",
+                )
 
     def test_cpp_cli_compiles_cleanly_and_passes_self_test(self) -> None:
         compiler = find_clangxx()

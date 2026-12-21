@@ -8,6 +8,7 @@
 
   const I18N = {
     es: {
+      switchLanguage: 'Cambiar a inglés',
       badgeLocal: '100% Local • Sin Marca de Agua',
       tryDemo: 'Probar Demo',
       openVideo: 'Abrir Video',
@@ -80,6 +81,7 @@
       footerRepo: 'Código abierto en GitHub'
     },
     en: {
+      switchLanguage: 'Switch to Brazilian Portuguese',
       badgeLocal: '100% Local • Zero Watermark',
       tryDemo: 'Try Demo',
       openVideo: 'Open Video',
@@ -150,8 +152,83 @@
       segPrefix: 'Clip #',
       footerSummary: '100% local zero-watermark video editor: automatic jump-cut silence removal, 9:16 reframing, and karaoke captions in-browser + native C++20 CLI.',
       footerRepo: 'Open Source on GitHub'
+    },
+    pt: {
+      badgeLocal: '100% local • Sem marca d’água',
+      tryDemo: 'Testar demo',
+      openVideo: 'Abrir vídeo',
+      supportProject: 'Apoiar',
+      heroTitle: 'Edite Reels, Shorts e TikToks sem assinatura e sem enviar arquivos para a nuvem',
+      heroSubtitle: 'Arraste um arquivo MP4, MOV ou WebM para cá. Corte pausas, ajuste o vídeo para 9:16 e grave legendas em estilo karaokê direto no navegador.',
+      chooseVideoBtn: 'Escolher vídeo ou áudio',
+      generateDemoBtn: 'Gerar vídeo de teste (5 s)',
+      privacyNote: 'Seus arquivos ficam no seu dispositivo. O editor usa Web Audio, Canvas e WebGPU ou WASM.',
+      playBtn: 'Reproduzir',
+      pauseBtn: 'Pausar',
+      previewJumpCuts: 'Pular pausas na prévia',
+      waveformTitle: 'Forma de onda do áudio (em vermelho, pausas removidas)',
+      metricOrig: 'Original',
+      metricCut: 'Após o corte',
+      metricSaved: 'Tempo poupado',
+      metricSegs: 'Cortes',
+      tabCuts: '1. Cortes e 9:16',
+      tabCaptions: '2. Legendas',
+      tabExport: '3. Exportar',
+      silenceSectionTitle: 'Detecção automática de silêncio',
+      thresholdLabel: 'Limite de silêncio (dB)',
+      minSilenceLabel: 'Duração mínima da pausa',
+      paddingLabel: 'Margem antes e depois da fala',
+      framingSectionTitle: 'Enquadramento',
+      aspectCrop: 'Recorte 9:16',
+      aspectBlur: '9:16 com fundo desfocado',
+      aspectSquare: 'Quadrado 1:1',
+      aspectOriginal: 'Original',
+      cropFocusLabel: 'Posição horizontal do recorte',
+      segmentsListTitle: 'Trechos mantidos',
+      captionPresetTitle: 'Estilo de karaokê',
+      presetOff: 'Desativado',
+      wordsPerLineLabel: 'Palavras por bloco',
+      captionPosLabel: 'Posição vertical',
+      captionSizeLabel: 'Tamanho da fonte',
+      uppercaseLabel: 'Usar MAIÚSCULAS',
+      captionSourceTitle: 'Gerar ou importar legendas',
+      langAuto: 'Idioma automático',
+      autoCaptionBtn: 'IA local (Whisper)',
+      whisperHint: 'O Whisper roda no navegador com WebGPU ou WASM. No primeiro uso, baixa e armazena um modelo de cerca de 45 MB.',
+      importSrtBtn: 'Importar .SRT ou .VTT',
+      exportSrtBtn: 'Baixar .SRT',
+      scriptSyncLabel: 'Ou cole o roteiro para sincronizar o texto sem internet',
+      syncScriptBtn: 'Sincronizar com os trechos',
+      exportWebTitle: 'Exportar no navegador',
+      resolutionLabel: 'Resolução de saída',
+      exportVideoBtn: 'Exportar vídeo',
+      cancelBtn: 'Cancelar',
+      downloadReadyBtn: 'Baixar vídeo pronto',
+      cliCardTitle: 'Modo offline com CLI em C++20 e FFmpeg',
+      cliCardDesc: 'Vídeo em 4K ou gravação longa? Copie o comando com os ajustes atuais para exportar direto no computador.',
+      copyCliBtn: 'Copiar comando da CLI',
+      copiedCliBtn: 'Copiado',
+      scriptPlaceholder: 'Cole aqui o texto da fala...',
+      generatingDemo: 'Gerando vídeo de teste... ',
+      noAudioWarning: 'Não foi possível ler o áudio. O vídeo será mantido na íntegra.',
+      noSegmentsEmpty: 'Nenhum trecho atingiu o limite. Reduza o valor em dB para manter a fala.',
+      whisperRunning: 'Executando a IA local: ',
+      whisperReady: 'Legendas prontas ({n} palavras) com {dev}.',
+      whisperFail: 'Falha no Whisper local: ',
+      captionsCount: '{n} palavras sincronizadas com os trechos mantidos.',
+      noCaptionsYet: 'Nenhuma legenda carregada.',
+      codecDetected: 'Formato de vídeo detectado no navegador: ',
+      exportProgress: 'Exportando {pct}% (captura em tempo real)...',
+      exportDone: 'Vídeo pronto: {size} MB ({w}x{h} • {ext}). Sem marca d’água.',
+      exportCancelled: 'Exportação cancelada.',
+      segPrefix: 'Trecho nº ',
+      footerSummary: 'Editor de vídeo local, sem marca d’água. Corte pausas, ajuste o enquadramento para 9:16 e adicione legendas de karaokê no navegador. Também disponível via CLI em C++20.',
+      footerRepo: 'Código aberto no GitHub',
+      switchLanguage: 'Mudar para espanhol'
     }
   };
+
+  const nextLanguage = { es: 'en', en: 'pt', pt: 'es' };
 
   const state = {
     lang: 'es',
@@ -256,8 +333,9 @@
   }
 
   function applyI18n() {
-    document.documentElement.lang = state.lang;
-    els.btnLang.textContent = state.lang === 'es' ? 'EN' : 'ES';
+    document.documentElement.lang = state.lang === 'pt' ? 'pt-BR' : state.lang;
+    els.btnLang.textContent = nextLanguage[state.lang].toUpperCase();
+    els.btnLang.setAttribute('aria-label', tr('switchLanguage'));
     const nodes = document.querySelectorAll('[data-i18n]');
     for (let i = 0; i < nodes.length; i++) {
       const node = nodes[i];
@@ -673,7 +751,7 @@
 
   function bindEvents() {
     els.btnLang.addEventListener('click', function () {
-      state.lang = state.lang === 'es' ? 'en' : 'es';
+      state.lang = nextLanguage[state.lang];
       applyI18n();
     });
 
